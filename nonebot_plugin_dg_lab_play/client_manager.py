@@ -136,9 +136,18 @@ class DGLabPlayClient:
         try:
             if config.ws_server.remote_server:
                 try:
+                    remote_uri = config.ws_server.remote_server_uri
+                    connect_kwargs = {}
+                    # Some hosted WS gateways reject domain clients without Origin.
+                    from .ws_utils import websocket_origin
+
+                    origin = websocket_origin(remote_uri)
+                    if origin:
+                        connect_kwargs["origin"] = origin
                     async with DGLabWSConnect(
-                            config.ws_server.remote_server_uri,
-                            config.dg_lab_client.register_timeout
+                            remote_uri,
+                            config.dg_lab_client.register_timeout,
+                            **connect_kwargs,
                     ) as client:
                         self.client = client
                         self.register_finished_lock.release()
